@@ -1,0 +1,8 @@
+const {Worker,isMainThread,parentPort,workerData:w}=require('worker_threads');const fs=require('fs'),mk=require('./sim.js');
+const F=['m80','sco','sco1','o25','wlf','gla','bla','pit','sky','met','buc','bas','arw','x85','fur','f7a','m60','f8c','hur','hur1','com','haw','def','gua','ave','sab','war','war1'];
+if(!isMainThread){const M=mk();Object.assign(M.TAC,JSON.parse(fs.readFileSync('tac.json')));const o={duel:{},squad:{},esc:{}};
+ for(const [n,k,N] of [['duel',1,40],['squad',3,20]]){for(let i=w;i<N;i+=2)F.forEach((a,x)=>F.forEach((b,y)=>{if(y<=x)return;const f=(i>>1)&1,s=i*7919+13,A=Array(k).fill(a),B=Array(k).fill(b),r=f?M.run(B,A,{},s,240):M.run(A,B,{},s,240),q=a+'|'+b,c=o[n][q]||(o[n][q]=[0,0,0,0]);c[r.win===2?2:r.win^f]++;c[3]+=r.t}));parentPort.postMessage({n})}
+ // escape: caught at 700 m with 40% shield, runs for 60 s; does it live?
+ const run=[1,.3,.98,2,20000,60,0,.8,.8,.3,.7,0,0,0];for(const a of F){let l=0,n=0;for(const b of F)if(b!==a)for(let i=w;i<8;i+=2){const S=M.create([a],[b],{tac0:run},i*7919+5,false);for(const s of S.ships){const k=s.k?1:-1;s.p=[0,0,k*350];s.pp=s.p.slice()}const s=S.ships[0];s.sh=s.sh.map(x=>x*.4);s.first=0;while(!s.dead&&S.t<60)S.step();l+=!s.dead;n++}o.esc[a]=[l,n]}
+ parentPort.postMessage({o})}
+else{const P=[];for(const k of[0,1])new Worker(__filename,{workerData:k}).on('message',m=>{if(!m.o)return console.log(m.n);P.push(m.o);if(P.length<2)return;const R={};for(const g in P[0]){R[g]={};for(const c in P[0][g])R[g][c]=P[0][g][c].map((x,i)=>x+P[1][g][c][i])}fs.writeFileSync('lad3.json',JSON.stringify(R));console.log('DONE')}).on('error',e=>console.log(e))}

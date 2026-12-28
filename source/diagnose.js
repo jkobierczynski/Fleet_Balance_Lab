@@ -1,0 +1,5 @@
+// why does one ship beat another? node diag.js a b
+const M=require('./sim.js')();const fs=require('fs');if(fs.existsSync('tac.json'))Object.assign(M.TAC,JSON.parse(fs.readFileSync('tac.json')));
+const [a,b]=process.argv.slice(2);for(const [n,t] of [['all weapons',{}],['guns only',{m:0}]]){let w=[0,0,0],T=0,noseOn=[0,0],k=0,st=[[0,0,0],[0,0,0]],R=0,al=[0,0];
+ for(let i=0;i<60;i++){const S=M.create([a],[b],t,i*77+1,false);while(!S.done&&S.t<240){S.step();const[x,y]=S.ships,r=M.sub(y.p,x.p),d=M.len(r);if(d<3000){k++;R+=d;const c=(s,q)=>M.dot(s.f,q)/d>.996;noseOn[0]+=c(x,r);noseOn[1]+=c(y,r.map(v=>-v));[x,y].forEach((s,j)=>al[j]+=M.dot(s.f,s.v)/(M.len(s.v)||1))}}w[S.done?S.win:2]++;T+=S.t;S.st.forEach((s,j)=>{st[j][0]+=s.fired;st[j][1]+=s.hit;st[j][2]+=s.defl})}
+ console.log(n.padEnd(12),a,w.join('/'),b,'| time',(T/60).toFixed(0),'range',(R/k).toFixed(0),'| nose on target',noseOn.map(x=>(100*x/k).toFixed(0)+'%').join(' '),'| flying where it points',al.map(x=>(x/k).toFixed(2)).join(' '),'| hits',st.map(s=>(100*s[1]/s[0]).toFixed(0)+'% defl '+(100*s[2]/s[1]).toFixed(0)+'%').join(', '))}
