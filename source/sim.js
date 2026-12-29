@@ -9,6 +9,9 @@ const REV=(n,m,d,c)=>[n,P,95.7,1200,2799,1296,.691,m,d,c,'Revenant S4'];
 const OM9=(n,m,d,c)=>[n,E,535.8,150,2404,1184,.531,m,d,c,'Omnisky IX S3'];
 const seat=(g,n)=>[...g,n];
 const F=[0,0,1],U=[0,1,0],D=[0,-1,0],Lf=[-1,0,0],Rt=[1,0,0];
+// Idris turrets at their listed positions: left, right, lower pair, rear upper pair, tail (P and K only)
+const GAL7=(tail,n)=>[Lf,Rt,[-.7,-.7,0],[.7,-.7,0],[-.5,.6,-.6],[.5,.6,-.6],...(tail?[[0,.3,-.95]]:[])].map((d,i)=>[2,E,264.6,750,3197,1390,.505,'tur',d,105,'Galdereen S5',i+n]),
+ REVS=[...[[-.8,0,.6],[.8,0,.6],[-.6,0,-.8],[.6,0,-.8]].map(d=>REV(2,'tur',d,105)),[6,P,24.5,1000,1500,1400,.9,'pdc',U,115,'Point defence'],[5,P,24.5,1000,1500,1400,.9,'pdc',D,115,'Point defence']];
 const SHIPS=[
 {id:'buc',name:'Buccaneer',cls:'light',crew:1,L:16.75,B:15.25,H:5.5,hull:7980,ar:1987,sh:2527,reg:533,fc:1,dp:15,de:14,scm:240,bst:600,max:1400,pit:49,yaw:42,g:17.5,mp:.75,me:.6,
  guns:[PAN(2,'fix',F,5),REV(1,'fix',F,5),GT1(2,'fix',F,5)],mis:[4,3846,1000,0]},
@@ -41,10 +44,43 @@ const SHIPS=[
 {id:'ham',name:'Hammerhead',cls:'large',crew:8,L:120,B:72,H:16,hull:403400,ar:102960,sh:253440,reg:13041.6,fc:4,dp:871,de:684,scm:160,bst:340,max:1000,pit:20,yaw:20,g:5.6,mp:.7,me:.5,
  guns:[U,D,Lf,Rt,Lf,Rt].map((d,i)=>[4,E,176.33,750,2246,1440,.507,'tur',d,95,'Rhino S4',i+2]),mis:[32,7166,1000,0]},
 {id:'pol',name:'Polaris',cls:'capital',crew:12,L:181,B:87,H:40,hull:3947100,ar:563040,sh:1944000,reg:35640,fc:4,dp:861,de:828,scm:145,bst:250,max:940,pit:10,yaw:8,g:3,mp:.75,me:.6,
- guns:[[2,P,7344,50,5004,1112,.818,'tur',F,130,'Maris S6',2],[4,E,803.3,150,2799,1152,.531,'tur',[-.7,.7,0],105,'Omnisky XII S4',3],[4,E,803.3,150,2799,1152,.531,'tur',[.7,.7,0],105,'Omnisky XII S4',4],seat(PAN(4,'tur',Lf,95),5),seat(PAN(4,'tur',Rt,95),6),[6,P,15.6,1000,1500,1400,.9,'pdc',U,115,'Point defence'],[5,P,15.6,1000,1500,1400,.9,'pdc',D,115,'Point defence']],mis:[28,1590652,520,1]}
+ guns:[[2,P,7344,50,5004,1112,.818,'tur',F,130,'Maris S6',2],[4,E,803.3,150,2799,1152,.531,'tur',[-.7,.7,0],105,'Omnisky XII S4',3],[4,E,803.3,150,2799,1152,.531,'tur',[.7,.7,0],105,'Omnisky XII S4',4],seat(PAN(4,'tur',Lf,95),5),seat(PAN(4,'tur',Rt,95),6),[6,P,15.6,1000,1500,1400,.9,'pdc',U,115,'Point defence'],[5,P,15.6,1000,1500,1400,.9,'pdc',D,115,'Point defence']],mis:[28,1590652,520,1]},
+{id:'mar',name:'Marauder',cls:'medium',crew:1,L:20,B:19,H:6,hull:7100,ar:3772,sh:7020,reg:1482,fc:1,dp:36,de:22,scm:223,bst:490,max:1220,pit:52,yaw:40,g:14.54,mp:.75,me:.6,
+ guns:[PAN(7,'fix',F,5)],mis:[4,1837.5,1000,0]},
+{id:'ion',name:'Ares Ion',cls:'heavy',crew:1,L:30,B:27,H:6,hull:38600,ar:17424,sh:20276,reg:5215.6,fc:1,dp:82,de:65,scm:205,bst:385,max:1050,pit:36,yaw:36,g:8.95,mp:.75,me:.6,
+ guns:[[1,E,12617.5,55,7284,1048,.726,'fix',F,5,'SF7E S7']],mis:[20,7301,1000,0]},
+{id:'inf',name:'Ares Inferno',cls:'heavy',crew:1,L:30,B:27,H:6,hull:38600,ar:17424,sh:20276,reg:5215.6,fc:1,dp:82,de:65,scm:205,bst:385,max:1050,pit:36,yaw:36,g:8.95,mp:.75,me:.6,
+ guns:[[1,P,1166.4,480,7274,1179,.853,'fix',F,5,'SF7B S7']],mis:[20,7301,1000,0]},
+{id:'msr',name:'Mercury Star Runner',cls:'large',crew:5,L:55,B:51,H:19,hull:41400,ar:33488,sh:86400,reg:4446,fc:4,dp:208,de:198,scm:217,bst:510,max:1300,pit:25,yaw:23,g:6.7,mp:.75,me:.6,
+ guns:[PAN(2,'tur',F,100),seat(PAN(2,'tur',U,105),2),seat(PAN(2,'tur',D,105),3)],mis:[6,5390,1000,0]},
+{id:'cor',name:'Corsair',cls:'large',crew:4,L:53,B:30,H:25,hull:91000,ar:34776,sh:120000,reg:6175,fc:4,dp:156,de:180,scm:190,bst:390,max:1025,pit:26,yaw:20,g:6.21,mp:.75,me:.6,
+ guns:[[4,E,1507.4,100,2799,1152,.606,'fix',F,5,'M6A S4'],[2,E,2258.4,100,4003,1112,.605,'fix',F,5,'M7A S5'],[2,E,70.7,750,1734,1495,.51,'tur',Lf,100,'Badger S2',2],[2,E,70.7,750,1734,1495,.51,'tur',Rt,100,'Badger S2',3],[2,E,70.7,750,1734,1495,.51,'tur',[0,.3,-.95],100,'Badger S2',4]],mis:[8,7840,1000,0]},
+{id:'and',name:'Andromeda',cls:'large',crew:4,L:62,B:26.6,H:16.3,hull:103004,ar:46368,sh:120000,reg:6175,fc:4,dp:190,de:198,scm:190,bst:390,max:1000,pit:25,yaw:21,g:5.98,mp:.75,me:.6,
+ guns:[[4,E,264.6,750,3197,1390,.505,'fix',F,5,'Galdereen S5'],seat(PAN(2,'tur',U,105),2),seat(PAN(2,'tur',D,105),3)],mis:[52,2667,1000,0]},
+{id:'pal',name:'Paladin',cls:'large',crew:4,L:53.5,B:38,H:15.5,hull:149819,ar:42504,sh:86400,reg:4446,fc:4,dp:228,de:158,scm:175,bst:340,max:950,pit:23,yaw:19,g:3.93,mp:.75,me:.6,
+ guns:[[4,E,264.6,750,3197,1390,.505,'tur',U,105,'Galdereen S5',2],[2,E,176.33,750,2246,1440,.507,'tur',Lf,100,'Rhino S4',3],[2,E,176.33,750,2246,1440,.507,'tur',Rt,100,'Rhino S4',4]],mis:[10,9089.5,1000,0]},
+{id:'cen',name:'Centaurus Mk V',cls:'large',crew:4,L:82.5,B:47.5,H:20.25,hull:170500,ar:70702,sh:240000,reg:12350,fc:4,dp:640,de:594,scm:170,bst:365,max:1075,pit:22,yaw:18,g:6.5,mp:.7,me:.5,
+ guns:[[4,E,264.6,750,3197,1390,.505,'fix',F,5,'Galdereen S5'],seat(PAN(4,'tur',U,105),2),seat(PAN(4,'tur',D,105),3)],mis:[32,3920,1000,0]},
+{id:'s6i',name:'600i Explorer',cls:'large',crew:5,L:91.5,B:52,H:17,hull:197250,ar:35880,sh:172800,reg:8892,fc:4,dp:517,de:486,scm:165,bst:325,max:975,pit:19,yaw:19,g:4.37,mp:.7,me:.5,
+ guns:[[3,E,2258.4,100,4003,1112,.605,'fix',F,5,'M7A S5'],seat(PAN(2,'tur',U,105),2),seat(PAN(2,'tur',D,105),3)],mis:[16,7840,1000,0]},
+{id:'gal',name:'Galaxy',cls:'large',crew:6,L:110,B:60,H:25,hull:148700,ar:76360,sh:240000,reg:12350,fc:4,dp:705,de:684,scm:145,bst:315,max:950,pit:14,yaw:14,g:4.1,mp:.75,me:.6,
+ guns:[[2,E,264.6,750,3197,1390,.505,'tur',F,105,'Galdereen S5'],[2,E,264.6,750,3197,1390,.505,'tur',Lf,100,'Galdereen S5'],[2,E,264.6,750,3197,1390,.505,'tur',Rt,100,'Galdereen S5']],mis:[32,4165,1000,0]},
+{id:'j89',name:'890 Jump',cls:'capital',crew:8,L:210,B:80,H:45,hull:153200,ar:375360,sh:2160000,reg:39600,fc:4,dp:664,de:616,scm:110,bst:280,max:915,pit:10,yaw:10,g:2.54,mp:.75,me:.6,
+ guns:[[2,E,1507.4,100,2799,1152,.606,'tur',U,105,'M6A S4',2],[2,E,1507.4,100,2799,1152,.606,'tur',D,105,'M6A S4',3],seat(PAN(2,'tur',Lf,100),4),seat(PAN(2,'tur',Rt,100),5),[4,P,24.5,1000,1500,1400,.9,'pdc',U,115,'Point defence'],[3,P,24.5,1000,1500,1400,.9,'pdc',D,115,'Point defence']],mis:[40,4390,1000,0]},
+// Idris-P: the game destroys the body at 3.6 M of 15.515 M part health, so it carries its own share (kf) instead of the general 40%
+{id:'idr',name:'Idris-P',cls:'capital',crew:28,L:243,B:127,H:57.5,hull:15515000,kf:.232,ar:2516085,sh:8448000,reg:154880,fc:4,dp:866,de:832,scm:110,bst:220,max:850,pit:6,yaw:6,g:2.03,mp:.75,me:.6,
+ guns:[[2,E,2258.4,100,4003,1112,.605,'tur',F,105,'M7A S5',2],...GAL7(1,3),...REVS],mis:[0,1,1000,0]},
+// railgun: charged shot, 622,771 damage twice a minute; range and shot speed are the 4.10 values. The ten Stalker V are size 5 torpedoes
+{id:'idm',name:'Idris-M',cls:'capital',crew:28,L:243,B:127,H:57.5,hull:15515000,kf:.232,ar:3019302,sh:8448000,reg:154880,fc:4,dp:909,de:873,scm:110,bst:220,max:850,pit:6,yaw:6,g:2.03,mp:.75,me:.6,
+ guns:[[1,P,622771.2,2,11996,939,.923,'fix',F,3,'Destroyer S10'],[2,E,5085.5,100,7284,1048,.601,'tur',F,105,'M9A S7',2],...GAL7(0,3),...REVS],mis:[10,44100,520,1]},
+// Idris-K = an Idris-P with the kit: beam (36,750 damage a second over 4 km, fired here as ten pulses a second) and a missile turret in place of the front turret
+{id:'idk',name:'Idris-K',cls:'capital',crew:28,L:243,B:127,H:57.5,hull:15515000,kf:.232,ar:2516085,sh:8448000,reg:154880,fc:4,dp:866,de:832,scm:110,bst:220,max:850,pit:6,yaw:6,g:2.03,mp:.75,me:.6,
+ guns:[[1,E,3675,600,4000,40000,1,'fix',F,3,'Exodus-10 beam'],...GAL7(1,3),...REVS],mis:[32,7840,1000,0]},
+{id:'tal',name:'Retaliator',cls:'bomber',crew:7,L:70.5,B:44,H:13.5,hull:138981,ar:42504,sh:20276,reg:1738.5,fc:1,dp:190,de:198,scm:205,bst:400,max:1100,pit:25,yaw:23,g:3.99,mp:.75,me:.6,
+ guns:[seat(PAN(2,'tur',[0,.8,.5],105),2),seat(PAN(2,'tur',[0,-.8,.5],105),3),seat(PAN(2,'tur',[-.6,.6,-.5],105),4),seat(PAN(2,'tur',[.6,.6,-.5],105),5),seat(PAN(2,'tur',[0,-.7,-.6],105),6)],mis:[6,980000,520,1]}
 ];
 // Short-handed versions are ships of their own: same hull, fewer guns manned. id = base id + crew.
-const SHORT={sco:[1],war:[1],cut:[1,2],red:[1,2,3],per:[3,4],ham:[3,5,7],pol:[3,6]};
+const SHORT={sco:[1],war:[1],cut:[1,2],red:[1,2,3],per:[3,4],ham:[3,5,7],pol:[3,6],msr:[1,3],cor:[1],and:[1],pal:[2],cen:[1],s6i:[1,3],gal:[1],j89:[5],idr:[9],idm:[8],idk:[9],tal:[3]};
 // Fighters that only take part in the one-on-one ladder and the live fights, not in the big matrix
 const BAD=(n,m,d,c)=>[n,E,70.7,750,1734,1495,.51,m,d,c,'Badger S2'],BUL=n=>[n,E,47.2,750,1550,1510,.512,'fix',F,5,'Bulldog S1'],RH=n=>[n,E,176.33,750,2246,1440,.507,'fix',F,5,'Rhino S4'];
 const X=(id,name,cls,crew,L,B,H,hull,ar,dp,de,mp,me,sh,reg,scm,bst,max,pit,yaw,g,guns,mis)=>({id,name,cls,crew,L,B,H,hull,ar,sh,reg,fc:1,dp,de,scm,bst,max,pit,yaw,g,mp,me,guns,mis,x:1});
@@ -72,19 +108,24 @@ def:[9.5,17.8,32.68,4.4,170,1.2,20,.5,255,16,11,1,4,6,4],gua:[9.5,17.8,29.51,4.6
 wlf:[6.8,12.7,54.77,7.35,210,1.2,20,.2,250,14,9,1,4,.2,4],o25:[8.6,16.1,24.54,4.43,180,1.2,20,.2,270,16,11,1,6,1.8,4],m80:[8.3,15.4,19.34,3.88,150,1.2,20,.6,250,22,9,1,6,3.9,4],sco:[9.5,17.8,11.15,4.46,145,1.2,20,.6,235,18,9,1,4,6,4],
 buc:[7.5,14,25.1,4.09,155,1.2,25,.4,260,17,11,1,2,2.3,4],arw:[8.6,16.1,11.86,5.08,205,1.2,20,.2,265,16,11,1,3,2.2,4],gla:[8.6,16.1,22.05,.4,200,1.2,20,.2,268,16,11,1,6,2.1,4],
 sab:[5.25,9.8,7.03,2.21,160,1.2,20,.5,230,16,11,1,2,4,4],f7a:[8.6,16.1,17.82,5.01,143,1.2,20,.5,249,20,11,1,6,6,4],war:[9.5,17.8,14.43,3.54,124,1.2,20,.7,220,20,14,1,8,6,6],cut:[8.3,15.4,29.21,1.23,110,1.2,20,.7,230,18,12,2,3,4.2,6],
-ecl:[4.8,8.9,12.35,.45,115,1.2,20,.6,215,13,7,1,2,1.2,4],red:[9.5,17.8,11,3.87,115,1.2,20,1,215,30,13,2,8,5.8,8],per:[10.4,19.5,8.59,1.97,25,1.5,20,1.1,160,30,20,3,10,3.3,10],ham:[10.4,19.5,10.91,2.05,30,1.5,20,1.1,170,30,20,3,10,10,8],pol:[10.4,19.5,3.26,1.62,14,1.5,20,1.3,155,27,15,5,6,10,10]};
+ecl:[4.8,8.9,12.35,.45,115,1.2,20,.6,215,13,7,1,2,1.2,4],red:[9.5,17.8,11,3.87,115,1.2,20,1,215,30,13,2,8,5.8,8],per:[10.4,19.5,8.59,1.97,25,1.5,20,1.1,160,30,20,3,10,3.3,10],mar:[7.5,14,30.7,4.73,160,1.2,20,.5,250,16,8,1,4,4,4],ion:[9.5,17.8,10.53,3.32,105,1.2,20,.7,210,24,20,1,8,2.93,6],inf:[9.5,17.8,10.53,3.32,105,1.2,20,.7,210,24,20,1,8,.1,6],
+msr:[9.1,16.9,4.61,3.35,53,1.2,20,.9,218,24,13,2,5,6,6],cor:[9.1,16.9,10.76,2.48,44,1.2,20,.9,205,22,12,2,4,10,6],and:[9.1,16.9,5.98,3,45,1.2,20,.9,200,22,12,2,4,8,6],pal:[9.1,16.9,9.81,2.52,45,1.2,20,.9,200,33,16,2,5,7.8,6],
+cen:[9.1,16.9,12.79,2.61,35,1.5,20,1.1,191,24,16,2,8,4,6],s6i:[9.1,16.9,10.38,2.19,30,1.5,20,1.1,185,24,16,3,10,8,8],gal:[9.1,16.9,10.3,1.8,23,1.5,20,1.1,160,28,16,3,8,4,10],j89:[9.2,17.1,4.72,1.52,15,1.5,20,4,115,27,18,4,12,10,10],idr:[9.5,17.8,6.58,1.52,11,1.5,1500,1.3,125,38,22,5,12,10,10],idm:[9.5,17.8,6.58,1.52,11,1.5,1500,1.3,125,38,22,5,12,10,10],idk:[9.5,17.8,6.58,1.52,11,1.5,1500,1.3,125,38,22,5,12,10,10],tal:[9.5,17.8,12.16,2.87,55,1.5,20,.9,206,24,14,2,8,8,6],
+ham:[10.4,19.5,10.91,2.05,30,1.5,20,1.1,170,30,20,3,10,10,8],pol:[10.4,19.5,3.26,1.62,14,1.5,20,1.3,155,27,15,5,6,10,10]};
 EVERY.forEach(s=>{const e=ENG[s.id];[s.dh,s.dd,s.mg,s.rg,s.rol,s.bt,s.bc,s.bd,s.bb,s.pg,s.pr,s.pl,s.ps,s.pw,s.pe]=e});
 // ---- hit zones: boxes in shares of real width, height and length [cx,cy,cz, hx,hy,hz]; both sides where cx>0
-const SL={wlf:[.2,.26,.04],o25:[.15,.3,-.02],m80:[.16,.34,-.12],sco:[.13,.2,0],bla:[.13,.4,-.2],pit:[.26,.3,-.05],sky:[.22,.28,-.05],met:[.16,.26,-.04],bas:[.2,.32,-.08],x85:[.16,.34,-.15],fur:[.26,.25,.05],m60:[.17,.36,-.12],f8c:[.17,.34,-.06],hur:[.2,.3,0],com:[.17,.2,.02],haw:[.16,.3,.02],def:[.12,.26,.12],gua:[.24,.3,0],ave:[.17,.34,-.1],buc:[.13,.3,-.12],arw:[.15,.42,-.2],gla:[.12,.32,-.1],sab:[.17,.2,.02],f7a:[.17,.36,-.06],war:[.12,.28,-.02],cut:[.2,.34,-.05],ecl:[.13,.12,-.22],red:[.17,.3,0]};
+const SL={wlf:[.2,.26,.04],o25:[.15,.3,-.02],m80:[.16,.34,-.12],sco:[.13,.2,0],bla:[.13,.4,-.2],pit:[.26,.3,-.05],sky:[.22,.28,-.05],met:[.16,.26,-.04],bas:[.2,.32,-.08],x85:[.16,.34,-.15],fur:[.26,.25,.05],m60:[.17,.36,-.12],f8c:[.17,.34,-.06],hur:[.2,.3,0],com:[.17,.2,.02],haw:[.16,.3,.02],def:[.12,.26,.12],gua:[.24,.3,0],ave:[.17,.34,-.1],buc:[.13,.3,-.12],arw:[.15,.42,-.2],gla:[.12,.32,-.1],sab:[.17,.2,.02],f7a:[.17,.36,-.06],war:[.12,.28,-.02],cut:[.2,.34,-.05],ecl:[.13,.12,-.22],red:[.17,.3,0],mar:[.2,.34,-.04],ion:[.16,.34,-.06],inf:[.16,.34,-.06],msr:[.2,.3,.02],cor:[.17,.34,-.05],and:[.22,.2,-.1],pal:[.2,.26,0]};
+// large ships: hull half-width, then extra blocks [cx,cy,cz, hx,hy,hz] used for both the hit boxes and the drawn hull
+const isBig=s=>s.crew>=6||s.L>=75,BW={per:.2,ham:.17,pol:.2,cen:.17,s6i:.16,gal:.2,j89:.19,idr:.17,idm:.17,idk:.17,tal:.13},PODS={cen:[[.33,.05,-.2,.1,.2,.2],[.2,-.02,.04,.1,.1,.12]],s6i:[[.27,-.04,-.24,.15,.09,.18],[.42,-.04,-.33,.06,.06,.11]],gal:[[.33,-.05,-.14,.12,.22,.28],[.28,.05,.24,.05,.12,.12]],j89:[[.29,-.05,-.22,.14,.1,.2],[.42,-.05,-.32,.06,.06,.12]],idr:[[.29,0,-.22,.13,.16,.17],[.44,0,-.24,.04,.1,.12],[.24,0,.18,.06,.1,.1]],idm:[[.29,0,-.22,.13,.16,.17],[.44,0,-.24,.04,.1,.12],[.24,0,.18,.06,.1,.1]],idk:[[.29,0,-.22,.13,.16,.17],[.44,0,-.24,.04,.1,.12],[.24,0,.18,.06,.1,.1]],tal:[[.3,0,-.12,.18,.09,.11],[.2,0,-.34,.06,.2,.13]]};
 const BX={};EVERY.forEach(s=>{const f=s.id,o=[];const add=(x,y,z,a,b,c)=>{o.push([x,y,z,a,b,c]);if(x>0)o.push([-x,y,z,a,b,c])};
- if(s.crew<6){const[w,ch,sw]=SL[f];
+ if(!isBig(s)){const[w,ch,sw]=SL[f];
   add(0,0,-.17,w,.33,.25);add(0,0,.29,w*.62,.22,.21);const c=ch*1.25;add(.21,0,-.34+sw*.3+c*.45,.1,.07,c*.42);add(.4,.02,-.34+sw*.8+c*.3,.1,.06,c*.26);
-  if(/war|red|cut/.test(f))add(.3,0,-.19,.07,.29,.21)}
- else{const w={per:.2,ham:.17,pol:.2}[f];add(0,0,-.17,w*.97,.29,.27);add(0,0,.3,w*.62,.18,.2);add(0,.36,-.2,w*.45,.1,.14);
+  if(/war|red|cut|msr|cor|and|pal/.test(f))add(.3,0,-.19,.07,.29,.21)}
+ else{const w=BW[f];for(const b of PODS[f]||[])add(...b);add(0,0,-.17,w*.97,.29,.27);add(0,0,.3,w*.62,.18,.2);add(0,.36,-.2,w*.45,.1,.14);
   if(f==='ham'){add(0,0,.265,.48,.075,.065);add(.42,0,.265,.06,.17,.095);add(.28,0,-.24,.095,.14,.16)}
   if(f==='per')add(.315,-.05,-.12,.1,.2,.33);if(f==='pol'){add(.31,.02,-.16,.12,.18,.25);add(.42,0,.05,.04,.085,.15)}}
  BX[f]=o.map(b=>[b[0]*s.B,b[1]*s.H,b[2]*s.L,b[3]*s.B,b[4]*s.H,b[5]*s.L])});
-const BY={};EVERY.forEach((s,i)=>{s.i=i;s.base=s.id;s.full=s.crew;s.rad=Math.max(s.L,s.B)/2;s.big=s.crew>=6;s.ra=s.big?1:s.cls==='light'?7:s.cls==='medium'?5:3;s.tag='';BY[s.id]=s});
+const BY={};EVERY.forEach((s,i)=>{s.i=i;s.base=s.id;s.full=s.crew;s.rad=Math.max(s.L,s.B)/2;s.big=isBig(s);s.nose=s.big&&s.guns.some(g=>g[7]==='fix');s.ra=s.big?s.nose?2:1:s.cls==='light'?7:s.cls==='medium'?5:3;s.tag='';BY[s.id]=s});
 const ALL=[...SHIPS];for(const b in SHORT)SHORT[b].forEach(n=>{const f=BY[b],v={...f,id:b+n,crew:n,guns:f.guns.filter(g=>(g[11]||0)<=n)};BY[v.id]=v;ALL.push(v)});
 {const f=BY.hur,v={...f,id:'hur1',crew:1,guns:f.guns.slice(0,1)};BY.hur1=v;EXTRA.push(v)}
 [...ALL,...EXTRA].forEach((s,i)=>{s.n=i;const need=Math.max(1,...s.guns.map(g=>g[11]||0));s.spare=s.crew-need;s.label=s.full>1?s.name+' ('+s.crew+(s.crew===s.full?' crew, full)':' of '+s.full+' crew)'):s.name;s.short=s.full>1?s.name+' '+s.crew+'/'+s.full:s.name});
@@ -116,8 +157,8 @@ function create(A,B,tune,seed,live){
   const pos=[Math.cos(a)*q+(k?300:-300),Math.sin(a)*q*.6,sg*(sep/2+R()*200)],f=[0,0,-sg];
   const tt=T.lrn===2?(k?TAC.old:TAC):T.lrn===3?(k?TAC:TAC.old):T.lrn?TAC:TAC.old,tac=T['tac'+k]||n>1&&T.mm&&tt===TAC&&TAC.team[d.base]||(T.mm?tt.cap:tt.free)[d.base]||[T.mm?1:230,.4];
   S.ships.push({d,k,id:S.ships.length,p:pos,v:[0,0,-sg*d.scm*.8],a:[0,0,0],f,u:[0,1,0],w:0,pp:pos.slice(),pf:f.slice(),pu:[0,1,0],
-   fc:nf(d),sh:Array(nf(d)).fill(d.sh*T.sh/nf(d)),sm:d.sh*T.sh/nf(d),shT:Array(nf(d)).fill(-99),pS:1,pW:1,pE:1,pt:R(),bw:0,ar:d.ar*T.ar,am:d.ar*T.ar,hd:0,hm:d.hull*T.kill,dead:0,
-   tg:null,tt:0,orb:nrm([R()-.5,R()-.5,.1]),ot:0,ext:0,boost:20,bo:0,mis:d.mis[0],mt:2+R()*3,aim:null,first:-1,upT:0,tac,dmg:0,kl:0,
+   fc:nf(d),sh:Array(nf(d)).fill(d.sh*T.sh/nf(d)),sm:d.sh*T.sh/nf(d),shT:Array(nf(d)).fill(-99),pS:1,pW:1,pE:1,pt:R(),bw:0,ar:d.ar*T.ar,am:d.ar*T.ar,hd:0,hm:d.hull*(d.kf||1)*(d.kf?T.kill/.4:T.kill),dead:0,
+   tg:null,tt:0,orb:nrm([R()-.5,R()-.5,.1]),ot:0,ext:0,boost:d.bc>100?d.bc:20,bo:0,mis:d.mis[0],mt:2+R()*3,aim:null,first:-1,upT:0,tac,dmg:0,kl:0,
    maxA:Math.max(...d.guns.map(g=>g[2]*(g[1]===E?T.e:T.p))),
    g:d.guns.map(g=>({g,c:6,acc:0,tg:null,tt:R(),dir:null,cone:Math.cos(g[9]*Math.PI/180),rng:g[4]}))})}));
  const gunR=s=>{let r=0,w=0;for(const g of s.d.guns)if(g[7]!=='pdc'){const p=g[0]*g[2]*g[3];r+=p*Math.min(g[4],s.d.big?5000:2600);w+=p}return r/w};
@@ -215,7 +256,7 @@ function create(A,B,tune,seed,live){
    if(!face){if(dist>g0[4]*1.4&&!d.big)face=nrm(sub(vd,s.v)).map((x,i)=>x*.3+dir[i]);
     else if(d.base==='ham'){const sd=nrm(cross(dir,[0,1,0])),sg=dot(sd,s.f)>0?1:-1;face=sd.map((x,i)=>x*sg*.8+dir[i]*.6)}else face=s.aim}
    face=nrm(face);
-   const cs=Math.max(-1,Math.min(1,dot(s.f,face))),an=Math.acos(cs),lf=local(s,face),lh2=Math.hypot(lf[0],lf[1])||1,qm=boost?d.bt:1,mr=Math.PI/180*qm/Math.hypot(lf[0]/lh2/d.yaw,lf[1]/lh2/d.pit),des=Math.min(mr,an*(d.big?1:5));
+   const cs=Math.max(-1,Math.min(1,dot(s.f,face))),an=Math.acos(cs),lf=local(s,face),lh2=Math.hypot(lf[0],lf[1])||1,qm=boost?d.bt:1,mr=Math.PI/180*qm/Math.hypot(lf[0]/lh2/d.yaw,lf[1]/lh2/d.pit),des=Math.min(mr,an*(d.big&&!d.nose?1:5));
    s.w+=(des-s.w)*Math.min(1,DT*d.ra);s.w=Math.min(s.w,mr);const st=Math.min(an,s.w*DT);
    if(an>1e-4){const pr=nrm(sub(face,s.f.map(x=>x*cs))),c=Math.cos(st),q=Math.sin(st);s.f=nrm([0,1,2].map(i=>s.f[i]*c+pr[i]*q))}
    s.u=nrm(sub(s.u,s.f.map(x=>x*dot(s.u,s.f))));
@@ -231,7 +272,7 @@ function create(A,B,tune,seed,live){
   // ---- shots
   let w=0;for(const b of S.shots){const nx=b.x+b.vx*DT,ny=b.y+b.vy*DT,nz=b.z+b.vz*DT;let hit=0;
    if(b.mi){if(b.mi.hp>0){const m=b.mi,rx=m.p[0]-b.x,ry=m.p[1]-b.y,rz=m.p[2]-b.z,vv=(b.vx-m.v[0]),vy=(b.vy-m.v[1]),vz=(b.vz-m.v[2]),q=vv*vv+vy*vy+vz*vz,t=Math.max(0,Math.min(DT,(rx*vv+ry*vy+rz*vz)/q)),ex=rx-vv*t,ey=ry-vy*t,ez=rz-vz*t;if(ex*ex+ey*ey+ez*ez<49){m.hp-=b.al*b.n;hit=1;if(live)S.ev.push({y:'imp',p:[nx,ny,nz],c:2})}}}
-   else for(const s of ships){if(s.k===b.k)continue;const rx=b.x-s.pp[0],ry=b.y-s.pp[1],rz=b.z-s.pp[2],rr=s.d.rad+60;if(rx*rx+ry*ry+rz*rz>rr*rr)continue;
+   else for(const s of ships){if(s.k===b.k)continue;const rx=b.x-s.pp[0],ry=b.y-s.pp[1],rz=b.z-s.pp[2],rr=s.d.rad+b.far;if(rx*rx+ry*ry+rz*rz>rr*rr)continue;
     const dx=(b.vx-s.v[0])*DT,dy=(b.vy-s.v[1])*DT,dz=(b.vz-s.v[2])*DT,o=local(s,[rx,ry,rz]),q=local(s,[dx,dy,dz]);let t=2;for(const c of BX[s.d.base]){let a=0,z=1;for(let i=0;i<3;i++){const p=o[i]-c[i],h=c[i+3];if(Math.abs(q[i])<1e-6){if(Math.abs(p)>h){z=-1;break}}else{let u=(-h-p)/q[i],v=(h-p)/q[i];if(u>v){const w=u;u=v;v=w}if(u>a)a=u;if(v<z)z=v;if(a>z)break}}if(a<=z&&a<t)t=a}
     if(t<=1){const h=[o[0]+q[0]*t,o[1]+q[1]*t,o[2]+q[2]*t];hit=1;if(s.dead)break;const r=damage(s,b.al,b.n,b.ty,h,b.by);S.st[b.k].hit+=b.n;if(r===2)S.st[b.k].defl+=b.n;if(live)S.ev.push({y:'hit',s,h,r,p:[b.x+b.vx*DT*t,b.y+b.vy*DT*t,b.z+b.vz*DT*t],big:b.al>1000});break}}
    b.x=nx;b.y=ny;b.z=nz;b.l-=DT;if(!hit&&b.l>0)S.shots[w++]=b}S.shots.length=w;
@@ -266,9 +307,10 @@ function create(A,B,tune,seed,live){
     const grp=Math.max(1,Math.min(g[0]*2,Math.round(g[0]*g[3]/60/8)));
     if(m.acc>=grp){const n=Math.floor(m.acc);m.acc-=n;
      const rl=sub(tp,s.p),rd=len(rl),rv=sub(tv,s.v),om=len(cross(rl,rv))/(rd*rd),lm=(g[7]==='fix'?(d.pit+d.yaw)/2:g[7]==='pdc'?180:T.tur)*Math.PI/180,sg=(g[7]==='fix'?.0058:g[7]==='pdc'?.006:.0075)*(1+T.trk*Math.min(2,om/lm)),x=gs()*sg,y=gs()*sg,rr=nrm(cross(m.at,[.13,.98,.11])),uu=cross(rr,m.at);
-     const dv=[0,1,2].map(i=>m.at[i]+rr[i]*x+uu[i]*y);S.st[s.k].fired+=n;
-     const of=live?world(s,[(R()-.5)*d.B*.6,g[8][1]*d.H*.5,d.big?(R()-.5)*d.L*.5:d.L*.4]):[0,0,0];
-     S.shots.push({x:s.p[0]+of[0],y:s.p[1]+of[1],z:s.p[2]+of[2],vx:s.v[0]+dv[0]*g[5],vy:s.v[1]+dv[1]*g[5],vz:s.v[2]+dv[2]*g[5],l:g[4]/g[5],n,al,ty,by:s,k:s.k,mi})}}
+     let dv=[0,1,2].map(i=>m.at[i]+rr[i]*x+uu[i]*y);S.st[s.k].fired+=n;
+     const of=live?world(s,[(R()-.5)*d.B*.6,g[8][1]*d.H*.5,d.big?g[7]==='fix'?d.L*.45:(R()-.5)*d.L*.5:d.L*.4]):[0,0,0];
+     if(live){const D=Math.max(60,L.t*g[5]);dv=nrm(dv.map((x,i)=>x*D-of[i]))} // guns converge on the aim point instead of firing parallel
+     S.shots.push({x:s.p[0]+of[0],y:s.p[1]+of[1],z:s.p[2]+of[2],vx:s.v[0]+dv[0]*g[5],vy:s.v[1]+dv[1]*g[5],vz:s.v[2]+dv[2]*g[5],l:g[4]/g[5],far:g[5]>1700?g[5]*DT+60:60,n,al,ty,by:s,k:s.k,mi})}}
   }
   const a=ships.some(s=>!s.k&&!s.dead),b=ships.some(s=>s.k&&!s.dead);
   if(!S.done&&(!a||!b)){S.done=S.t;S.win=a?0:b?1:2}
@@ -280,5 +322,5 @@ function line(a,b,rule){const x=BY[a],y=BY[b];if(rule==='duel')return[[a],[b]];l
  for(let i=1;i<=12;i++)for(let j=1;j<=12;j++){const p=i*x.crew,q=j*y.crew,e=Math.abs(Math.log(p/q))*30+(i+j)*.15+(rule==='crew'&&i+j<4?.0:0);if(e<bs){bs=e;best=[i,j]}}
  return[Array(best[0]).fill(a),Array(best[1]).fill(b)]}
 function run(A,B,tune,seed,lim){const S=create(A,B,tune,seed,false);const L=lim||180;while(!S.done&&S.t<L)S.step();const hh=k=>{let a=0,b=0;for(const q of S.ships)if(q.k===k){b+=q.sm*q.fc+q.am+q.hm;if(!q.dead)a+=q.sm*S.shf(q)+q.ar+Math.max(0,q.hm-q.hd)}return a/b};return{win:S.done?S.win:2,hp:[hh(0),hh(1)],srt:S.ships.map(q=>q.sorties|0),t:S.t,kills:S.kills,st:S.st}}
-return{SL,BX,EXTRA,EVERY,SHIPS,ALL,SHORT,BY,DEF,TAC,DT,create,run,line,lead,len,sub,dot,nrm,cross}}
+return{SL,BX,PODS,BW,EXTRA,EVERY,SHIPS,ALL,SHORT,BY,DEF,TAC,DT,create,run,line,lead,len,sub,dot,nrm,cross}}
 if(typeof module!=='undefined')module.exports=makeSim;
