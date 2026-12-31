@@ -13,3 +13,4 @@ To rerun the tests (needs Node.js), in the source folder:
   node ladder.js              fighter ladder in duels and squads of three, writes lad3.json (about 6 minutes)
   node experiment.js          every statistic in the lab, updates base.json (about 2 hours)
   node diagnose.js arw war1   why one ship beats another: aim, range, hits
+  node crew-value.js          how much a crew seat must add before full crews hold their own (about 15 minutes)

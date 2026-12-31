@@ -80,7 +80,8 @@ const SHIPS=[
  guns:[seat(PAN(2,'tur',[0,.8,.5],105),2),seat(PAN(2,'tur',[0,-.8,.5],105),3),seat(PAN(2,'tur',[-.6,.6,-.5],105),4),seat(PAN(2,'tur',[.6,.6,-.5],105),5),seat(PAN(2,'tur',[0,-.7,-.6],105),6)],mis:[6,980000,520,1]}
 ];
 // Short-handed versions are ships of their own: same hull, fewer guns manned. id = base id + crew.
-const SHORT={sco:[1],war:[1],cut:[1,2],red:[1,2,3],per:[3,4],ham:[3,5,7],pol:[3,6],msr:[1,3],cor:[1],and:[1],pal:[2],cen:[1],s6i:[1,3],gal:[1],j89:[5],idr:[9],idm:[8],idk:[9],tal:[3]};
+// The Paladin's pilot fires the two wing turrets, locked forward, when nobody sits in their seats.
+const SHORT={sco:[1],war:[1],cut:[1,2],red:[1,2,3],per:[3,4],ham:[3,5,7],pol:[3,6],msr:[1,3],cor:[1],and:[1],pal:[1,2],cen:[1],s6i:[1,3],gal:[1],j89:[5],idr:[9],idm:[8],idk:[9],tal:[3]};
 // Fighters that only take part in the one-on-one ladder and the live fights, not in the big matrix
 const BAD=(n,m,d,c)=>[n,E,70.7,750,1734,1495,.51,m,d,c,'Badger S2'],BUL=n=>[n,E,47.2,750,1550,1510,.512,'fix',F,5,'Bulldog S1'],RH=n=>[n,E,176.33,750,2246,1440,.507,'fix',F,5,'Rhino S4'];
 const X=(id,name,cls,crew,L,B,H,hull,ar,dp,de,mp,me,sh,reg,scm,bst,max,pit,yaw,g,guns,mis)=>({id,name,cls,crew,L,B,H,hull,ar,sh,reg,fc:1,dp,de,scm,bst,max,pit,yaw,g,mp,me,guns,mis,x:1});
@@ -126,10 +127,10 @@ const BX={};EVERY.forEach(s=>{const f=s.id,o=[];const add=(x,y,z,a,b,c)=>{o.push
   if(f==='per')add(.315,-.05,-.12,.1,.2,.33);if(f==='pol'){add(.31,.02,-.16,.12,.18,.25);add(.42,0,.05,.04,.085,.15)}}
  BX[f]=o.map(b=>[b[0]*s.B,b[1]*s.H,b[2]*s.L,b[3]*s.B,b[4]*s.H,b[5]*s.L])});
 const BY={};EVERY.forEach((s,i)=>{s.i=i;s.base=s.id;s.full=s.crew;s.rad=Math.max(s.L,s.B)/2;s.big=isBig(s);s.nose=s.big&&s.guns.some(g=>g[7]==='fix');s.ra=s.big?s.nose?2:1:s.cls==='light'?7:s.cls==='medium'?5:3;s.tag='';BY[s.id]=s});
-const ALL=[...SHIPS];for(const b in SHORT)SHORT[b].forEach(n=>{const f=BY[b],v={...f,id:b+n,crew:n,guns:f.guns.filter(g=>(g[11]||0)<=n)};BY[v.id]=v;ALL.push(v)});
+const ALL=[...SHIPS];for(const b in SHORT)SHORT[b].forEach(n=>{const f=BY[b],v={...f,id:b+n,crew:n,guns:f.guns.map(g=>b==='pal'&&g[11]>2&&g[11]>n?[...g.slice(0,7),'fix',F,5,g[10]]:g).filter(g=>(g[11]||0)<=n)};BY[v.id]=v;ALL.push(v)});
 {const f=BY.hur,v={...f,id:'hur1',crew:1,guns:f.guns.slice(0,1)};BY.hur1=v;EXTRA.push(v)}
-[...ALL,...EXTRA].forEach((s,i)=>{s.n=i;const need=Math.max(1,...s.guns.map(g=>g[11]||0));s.spare=s.crew-need;s.label=s.full>1?s.name+' ('+s.crew+(s.crew===s.full?' crew, full)':' of '+s.full+' crew)'):s.name;s.short=s.full>1?s.name+' '+s.crew+'/'+s.full:s.name});
-const DEF={mm:1,e:1,p:1,m:1,sh:1,reg:1,ar:1,def:1,abs:.8,kill:.4,delay:1,mhp:1,eng:0,pw:1,hk:.5,man:1,tur:60,dec:.3,trk:2,ant:.4,f6:1,lrn:1};
+[...ALL,...EXTRA].forEach((s,i)=>{s.n=i;const need=Math.max(1,...s.guns.map(g=>g[11]||0));s.spare=s.crew-need;s.engs=Math.sqrt(s.spare);s.extra=need-1+s.engs;s.label=s.full>1?s.name+' ('+s.crew+(s.crew===s.full?' crew, full)':' of '+s.full+' crew)'):s.name;s.short=s.full>1?s.name+' '+s.crew+'/'+s.full:s.name});
+const DEF={mm:1,e:1,p:1,m:1,sh:1,reg:1,ar:1,def:1,abs:.8,kill:.4,delay:1,mhp:1,mcp:0,rep:0,srs:0,pw:1,hk:.5,man:1,tur:60,dec:.3,trk:2,ant:.4,f6:1,lrn:1};
 // Best tactic each non-capital pilot found, [combat speed m/s, share of gun range], per flight model
 // Trained pilots have twelve habits instead of two: [speed, range, break off below this shield, return above it, distance to run to (m),
 // longest attack (s), boost kept in reserve (s), weaving, seconds between direction changes, decoupled share, chance to chase the tail, press home when the enemy is this much weaker,
@@ -157,7 +158,7 @@ function create(A,B,tune,seed,live){
   const pos=[Math.cos(a)*q+(k?300:-300),Math.sin(a)*q*.6,sg*(sep/2+R()*200)],f=[0,0,-sg];
   const tt=T.lrn===2?(k?TAC.old:TAC):T.lrn===3?(k?TAC:TAC.old):T.lrn?TAC:TAC.old,tac=T['tac'+k]||n>1&&T.mm&&tt===TAC&&TAC.team[d.base]||(T.mm?tt.cap:tt.free)[d.base]||[T.mm?1:230,.4];
   S.ships.push({d,k,id:S.ships.length,p:pos,v:[0,0,-sg*d.scm*.8],a:[0,0,0],f,u:[0,1,0],w:0,pp:pos.slice(),pf:f.slice(),pu:[0,1,0],
-   fc:nf(d),sh:Array(nf(d)).fill(d.sh*T.sh/nf(d)),sm:d.sh*T.sh/nf(d),shT:Array(nf(d)).fill(-99),pS:1,pW:1,pE:1,pt:R(),bw:0,ar:d.ar*T.ar,am:d.ar*T.ar,hd:0,hm:d.hull*(d.kf||1)*(d.kf?T.kill/.4:T.kill),dead:0,
+   fc:nf(d),px:1+T.mcp*d.extra,sh:Array(nf(d)).fill(d.sh*T.sh/nf(d)*(1+T.mcp*d.extra)),sm:d.sh*T.sh/nf(d)*(1+T.mcp*d.extra),shT:Array(nf(d)).fill(-99),pS:1,pW:1,pE:1,pt:R(),bw:0,ar:d.ar*T.ar*(1+T.mcp*d.extra),am:d.ar*T.ar*(1+T.mcp*d.extra),hd:0,hm:d.hull*(d.kf||1)*(d.kf?T.kill/.4:T.kill)*(1+T.mcp*d.extra),dead:0,
    tg:null,tt:0,orb:nrm([R()-.5,R()-.5,.1]),ot:0,ext:0,boost:d.bc>100?d.bc:20,bo:0,mis:d.mis[0],mt:2+R()*3,aim:null,first:-1,upT:0,tac,dmg:0,kl:0,
    maxA:Math.max(...d.guns.map(g=>g[2]*(g[1]===E?T.e:T.p))),
    g:d.guns.map(g=>({g,c:6,acc:0,tg:null,tt:R(),dir:null,cone:Math.cos(g[9]*Math.PI/180),rng:g[4]}))})}));
@@ -206,7 +207,10 @@ function create(A,B,tune,seed,live){
    if(s.first>=0&&shf(s)>.05)s.upT+=DT;
    if((s.pt-=DT)<0){s.pt=.8;power(s)}
    const rq=s.pS<.12?0:Math.min(1,.7+.3*Math.max(0,(s.pS-.333)/.667));
-   for(let k=0;k<s.fc;k++)if(S.t>s.shT[k])s.sh[k]=Math.min(s.sm,s.sh[k]+d.reg*T.reg*rq*(1+T.eng*d.spare)/s.fc*DT);
+   for(let k=0;k<s.fc;k++)if(S.t>s.shT[k])s.sh[k]=Math.min(s.sm,s.sh[k]+d.reg*T.reg*s.px*rq/s.fc*DT);
+   // engineers (crew without a gun; each further one adds less): patch armor and hull, and put strength back into the weakest shield part, also under fire
+   if(T.rep&&d.engs&&s.first>=0){const q=T.rep*d.engs/60*DT;s.ar=Math.min(s.am,s.ar+s.am*q);s.hd=Math.max(0,s.hd-s.hm*q)}
+   if(T.srs&&d.engs){let k=0;for(let i=1;i<s.fc;i++)if(s.sh[i]<s.sh[k])k=i;s.sh[k]=Math.min(s.sm,s.sh[k]+T.srs*d.engs/60*DT*s.sm*s.fc)}
    if(!s.tg||s.tg.dead||(s.tt-=DT)<0){s.tg=pick(s);s.tt=2+R()*2}
    const o=s.tg;if(!o)continue;
    const rel=sub(o.p,s.p),dist=len(rel),dir=[rel[0]/dist,rel[1]/dist,rel[2]/dist];
@@ -266,7 +270,7 @@ function create(A,B,tune,seed,live){
    // ---- missiles
    if(s.mis>0&&(s.mt-=DT)<0){const tor=d.mis[3],ok=tor?(o.d.big&&dist<9000):(dist<5500&&dist>500);
     if(ok&&(d.big||dot(s.f,dir)>.85)){const n=Math.min(s.mis,tor?(d.big?2:1):(d.big?4:2));s.mis-=n;s.mt=tor?6:9+R()*5;
-     for(let i=0;i<n;i++){const up=world(s,[i%2?1:-1,d.big?1:-.4,.3]);S.mis.push({p:s.p.slice(),v:[0,1,2].map(j=>s.v[j]+up[j]*60+s.f[j]*40),o,by:s,k:s.k,dm:d.mis[1]*T.m,sp:d.mis[2],tor,t:0,hp:(tor?2500:500)*T.mhp,fl:0,pr:s.p.slice()})}}
+     for(let i=0;i<n;i++){const up=world(s,[i%2?1:-1,d.big?1:-.4,.3]);S.mis.push({p:s.p.slice(),v:[0,1,2].map(j=>s.v[j]+up[j]*60+s.f[j]*40),o,by:s,k:s.k,dm:d.mis[1]*T.m*s.px,sp:d.mis[2],tor,t:0,hp:(tor?2500:500)*T.mhp,fl:0,pr:s.p.slice()})}}
     else s.mt=1}
   }
   // ---- shots
@@ -303,7 +307,7 @@ function create(A,B,tune,seed,live){
     if(!m.at||dot(m.at,md)<m.cone-.15)m.at=md;
     {const cs=Math.max(-1,Math.min(1,dot(m.at,L.d))),an=Math.acos(cs),mxs=(g[7]==='fix'?80:g[7]==='pdc'?180:T.tur)*Math.PI/180*DT;if(an<=mxs)m.at=L.d;else{const pr=nrm(sub(L.d,m.at.map(x=>x*cs))),c=Math.cos(mxs),q=Math.sin(mxs);m.at=nrm([0,1,2].map(i=>m.at[i]*c+pr[i]*q));if(an-mxs>.012)continue}}
     m.dir=m.at;if(s.ext>0&&!s.hold&&g[7]==='fix')continue;if(m.c<=0){m.cool=1}if(m.cool){if(m.c>4.8)m.cool=0;else continue}
-    m.c-=DT;m.ls=S.t;m.acc+=g[0]*g[3]/60*DT;
+    m.c-=DT;m.ls=S.t;m.acc+=g[0]*g[3]/60*DT*s.px;
     const grp=Math.max(1,Math.min(g[0]*2,Math.round(g[0]*g[3]/60/8)));
     if(m.acc>=grp){const n=Math.floor(m.acc);m.acc-=n;
      const rl=sub(tp,s.p),rd=len(rl),rv=sub(tv,s.v),om=len(cross(rl,rv))/(rd*rd),lm=(g[7]==='fix'?(d.pit+d.yaw)/2:g[7]==='pdc'?180:T.tur)*Math.PI/180,sg=(g[7]==='fix'?.0058:g[7]==='pdc'?.006:.0075)*(1+T.trk*Math.min(2,om/lm)),x=gs()*sg,y=gs()*sg,rr=nrm(cross(m.at,[.13,.98,.11])),uu=cross(rr,m.at);
